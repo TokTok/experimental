@@ -1,5 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//third_party/qt:build_defs.bzl", "qt_moc", "qt_test")
+load("@rules_qt//:qt.bzl", "qt_cc_library", "qt_cc_test")
 
 package(default_visibility = ["//experimental:__subpackages__"])
 
@@ -10,25 +9,13 @@ COPTS = select({
     "//tools/config:windows": [],
 })
 
-# MOC headers
-# =========================================================
-
-qt_moc(
-    name = "moc",
-    srcs = [
-        "core.h",
-    ],
-    deps = ["@qt//:qt_core"],
-)
-
 # Main library
 # =========================================================
 
-cc_library(
+qt_cc_library(
     name = "qt-toxcore-c",
     srcs = [
         "core.cpp",
-        ":moc",
     ],
     hdrs = [
         "core.h",
@@ -41,17 +28,23 @@ cc_library(
     ],
     deps = [
         "//c-toxcore",
-        "@qt//:qt_core",
+        "@rules_qt//:qt_core",
     ],
 )
 
 # Tests
 # =========================================================
 
-qt_test(
+qt_cc_test(
     name = "core_test",
     size = "small",
-    src = "test/core_test.cpp",
+    srcs = ["test/core_test.cpp"],
     copts = COPTS,
-    deps = [":qt-toxcore-c"],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    moc_srcs = ["test/core_test.cpp"],
+    tags = ["qt"],
+    deps = [
+        ":qt-toxcore-c",
+        "@rules_qt//:qt_test",
+    ],
 )
